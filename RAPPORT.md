@@ -8,7 +8,7 @@ Pour chaque étape : la mesure obtenue (reprise de `results/mesures.json`), la l
 
 | Étape | Base | Mesure obtenue | Limite constatée | Pourquoi passer à la suivante |
 | --- | --- | --- | --- | --- |
-| 1 | PostgreSQL | | | |
+| 1 | PostgreSQL | 10 réservations confirmé sur 50 clients pour 10 unités. pour la table large on a 18 colonnes d'attributs avec 82,1 de cases vide avec 8,422 ms en temps de médiane contre 9,282 pour EAV qui utilise 3 jointures| postgreSQL garantie l'intégrité du stock grace au transactions mais la table large contient beacoup de valeur NULL et EAV rend la recherche plus complexe avec les jointures | MongoDB permet de stocker des equipement aux attributs différents dans des documents flexibles sans avoir les colonnes vides ni des jointures |
 | 2 | MongoDB | | | |
 | 3 | Redis | | | |
 | 4 | Cassandra | | | |
