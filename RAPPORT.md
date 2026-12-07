@@ -8,8 +8,8 @@ Pour chaque étape : la mesure obtenue (reprise de `results/mesures.json`), la l
 
 | Étape | Base | Mesure obtenue | Limite constatée | Pourquoi passer à la suivante |
 | --- | --- | --- | --- | --- |
-| 1 | PostgreSQL | 10 réservations confirmé sur 50 clients pour 10 unités. pour la table large on a 18 colonnes d'attributs avec 82,1 de cases vide avec 8,422 ms en temps de médiane contre 9,282 pour EAV qui utilise 3 jointures| postgreSQL garantie l'intégrité du stock grace au transactions mais la table large contient beacoup de valeur NULL et EAV rend la recherche plus complexe avec les jointures | MongoDB permet de stocker des equipement aux attributs différents dans des documents flexibles sans avoir les colonnes vides ni des jointures |
-| 2 | MongoDB | | | |
+| 1 | PostgreSQL | 10 réservations confirmé sur 50 clients pour 10 unités. pour la table large on a 18 colonnes d'attributs avec 82,1 de cases vide avec  6,797 ms en table large contre 10,549 ms pour EAV qui utilise 3 jointures| postgreSQL garantie l'intégrité du stock grace au transactions mais la table large contient beacoup de valeur NULL et EAV rend la recherche plus complexe avec les jointures | MongoDB permet de stocker des equipement aux attributs différents dans des documents flexibles sans avoir les colonnes vides ni des jointures |
+| 2 | MongoDB | Pour 10 unités disponibles et 50 clients simultanés, la méthode naïve confirme 38 locations alors que la méthode atomique en confirme seulement 10. Le P95 passe de 2,51 ms avec 1 client à 12,434 ms avec 16 clients. | MongoDB permet de gérer facilement les différents attributs des équipements et d'éviter la surréservation avec une opération atomique. Cependant, le temps de réponse augmente lorsque plusieurs clients consultent les mêmes fiches. | Redis permet de garder les fiches les plus consultées en mémoire afin de réduire le nombre de lectures dans MongoDB et d'améliorer le temps de réponse. |
 | 3 | Redis | | | |
 | 4 | Cassandra | | | |
 | 5 | Neo4j | | | |
@@ -17,6 +17,16 @@ Pour chaque étape : la mesure obtenue (reprise de `results/mesures.json`), la l
 | 7 | Assemblage | | | |
 
 **Conditions de mesure** (machine, mémoire donnée à Docker, nombre de clients simultanés, autres programmes ouverts) :
+Ubuntu sous WSL2, Docker Desktop, 8 processeurs logiques et 7,64 Gio de mémoire disponible pour Docker. Les mesures initialement effectuées sous Windows ont été réexécutées sous WSL2. Les recherches PostgreSQL sont mesurées sur 50 exécutions par configuration.
+
+## Expérience personnelle — Étape 1 : PostgreSQL
+Les temps médians obtenus pour 1, 2, 3 et 4 critères en EAV sont respectivement de 7,928 ms, 6,405 ms, 7,928 ms et 4,189 ms. Le temps de recherche n'augmente donc pas systématiquement avec le nombre de critères. Malgré l'ajout de jointures, la sélectivité des conditions et l'optimisation des requêtes peuvent réduire le nombre de lignes à traiter. La principale limite constatée reste la complexité croissante des requêtes EAV.
+
+## Expérience personnelle — Étape 2 : MongoDB
+
+J'ai testé la lecture des fiches avec 1, 2, 4, 8, 16 et 32 clients simultanés. Avec un seul client, le P95 est de 3,182 ms, donc le seuil de doublement est de 6,364 ms. Ce seuil est dépassé à partir de 8 clients, avec un P95 de 13,373 ms.
+
+J'ai également remarqué qu'à 8 clients, le débit diminue de 2 342 à 1 842 lectures par seconde. Avec 32 clients, le débit atteint 4 465 lectures par seconde, mais le P95 augmente jusqu'à 18,871 ms. Cela montre que le système commence à avoir du mal à traiter toutes les demandes simultanées. L'utilisation d'un cache Redis permettrait de réduire cette charge en évitant les lectures répétitives dans MongoDB.
 
 ## Questions de l'étape 4
 
