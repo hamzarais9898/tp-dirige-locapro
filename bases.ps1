@@ -27,10 +27,13 @@ function Services-De($e) {
 
 switch ($Action) {
     "demarrer" {
-        $services = Services-De $Etape
+        $services = @(Services-De $Etape)
         if ($services -contains "cassandra3") { Write-Host "Cassandra : les trois nœuds démarrent l'un après l'autre (3 à 5 minutes)." }
         if ($Etape -eq "7") { Write-Host "Étape 7 : Cassandra tourne sur un seul nœud (1 à 2 minutes), pour ménager la mémoire." }
         docker compose up -d --wait @services
+        if ($LASTEXITCODE -ne 0) {
+            throw "Echec du demarrage des services Docker."
+        }
         if ($Etape -ne "4") {
             $quoi = if ($Etape -in "5", "7", "tout") { "tout" } else { "pg" }
             Write-Host "Chargement des données partagées ($quoi)..."
