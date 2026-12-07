@@ -53,5 +53,19 @@
     "expérience : tarif périmé, TTL 5 s": 5.0,
     "expérience : tarif périmé, TTL 10 s": 10.1,
     "expérience : tarif périmé, TTL 30 s": 30.1
+  },
+  "etape 4": {
+    "débit d'écriture (événements par seconde)": 1310,
+    "20 dernières pages d'un client (ms)": 5.926,
+    "requête hors clé avec ALLOW FILTERING (ms)": 258.564,
+    "lecture ONE, 3 nœuds en service": "répond (5.321 ms)",
+    "lecture QUORUM, 3 nœuds en service": "répond (11.34 ms)",
+    "lecture ALL, 3 nœuds en service": "répond (19.298 ms)",
+    "lecture ONE, 2 nœuds en service": "répond (4.979 ms)",
+    "lecture QUORUM, 2 nœuds en service": "répond (6.917 ms)",
+    "lecture ALL, 2 nœuds en service": "ÉCHEC (NoHostAvailable)",
+    "expérience : ALLOW FILTERING (ms)": 205.822,
+    "expérience : seconde table (ms)": 3.503,
+    "expérience : facteur d'accélération": 58.76
   }
 }

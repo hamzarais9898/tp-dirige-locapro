@@ -11,7 +11,7 @@ Pour chaque étape : la mesure obtenue (reprise de `results/mesures.json`), la l
 | 1 | PostgreSQL | 10 réservations confirmé sur 50 clients pour 10 unités. pour la table large on a 18 colonnes d'attributs avec 82,1 de cases vide avec  6,797 ms en table large contre 10,549 ms pour EAV qui utilise 3 jointures| postgreSQL garantie l'intégrité du stock grace au transactions mais la table large contient beacoup de valeur NULL et EAV rend la recherche plus complexe avec les jointures | MongoDB permet de stocker des equipement aux attributs différents dans des documents flexibles sans avoir les colonnes vides ni des jointures |
 | 2 | MongoDB | Pour 10 unités disponibles et 50 clients simultanés, la méthode naïve confirme 38 locations alors que la méthode atomique en confirme seulement 10. Le P95 passe de 2,51 ms avec 1 client à 12,434 ms avec 16 clients. | MongoDB permet de gérer facilement les différents attributs des équipements et d'éviter la surréservation avec une opération atomique. Cependant, le temps de réponse augmente lorsque plusieurs clients consultent les mêmes fiches. | Redis permet de garder les fiches les plus consultées en mémoire afin de réduire le nombre de lectures dans MongoDB et d'améliorer le temps de réponse. |
 | 3 | Redis | Avec 16 clients, le P95 passe de 23,387 ms avec MongoDB à 11,68 ms avec Redis. Le débit augmente de 1 884 à 4 206 lectures/s. Un événement occupe environ 38 octets, ce qui représente 413 Go pour un an d'historique. | Redis améliore le temps de réponse grâce au cache, mais les données peuvent rester périmées jusqu'à l'expiration du TTL. De plus, la mémoire disponible ne permet pas de conserver un historique aussi volumineux. | Cassandra permet de stocker un grand nombre d'événements sur disque et de répartir les données sur plusieurs machines. |
-| 4 | Cassandra | | | |
+| 4 | Cassandra | L'insertion de 100 000 événements donne un débit de 1 310 événements/s. La lecture des dernières consultations d'un client prend 5,926 ms, contre 258,564 ms pour une recherche hors clé avec ALLOW FILTERING. | Cassandra permet de stocker un grand volume de données et de rester disponible malgré la panne d'un nœud avec QUORUM. Cependant, les tables doivent être adaptées aux requêtes et les relations entre différentes entités sont difficiles à exploiter. | Neo4j permet de représenter les relations entre les clients et les équipements afin de faciliter les recommandations. |
 | 5 | Neo4j | | | |
 | 6 | pgvector | | | |
 | 7 | Assemblage | | | |
@@ -34,10 +34,16 @@ J'ai testé quatre durées de cache : 2, 5, 10 et 30 secondes. Les durées d'aff
 
 Pour LocaPro, je choisirais un TTL de 5 secondes pour les fiches contenant les tarifs. Cela permet de limiter la durée d'affichage d'un ancien prix tout en évitant certaines lectures répétitives dans MongoDB. Un TTL de 2 secondes serait plus précis, mais entraînerait davantage de lectures dans MongoDB, tandis qu'un TTL de 30 secondes laisserait les tarifs périmés trop longtemps.
 
+## Expérience personnelle — Étape 4 : Cassandra
+
+J'ai créé une seconde table en utilisant l'identifiant de l'équipement comme clé de partition pour savoir quels clients ont consulté l'équipement 7. Avec ALLOW FILTERING, le temps médian de la requête est de 205,822 ms, alors qu'avec la seconde table, il est de 3,503 ms. La recherche est donc environ 58,76 fois plus rapide, car Cassandra accède directement à la partition de l'équipement.
+
+Cependant, cette solution nécessite de stocker les mêmes données dans deux tables, ce qui augmente l'espace de stockage nécessaire. Chaque nouvelle consultation nécessite également deux écritures au lieu d'une seule.
+
 ## Questions de l'étape 4
 
-- Avec N = 3, quels couples (R, W) garantissent de relire la dernière écriture ?
-- Pourquoi `QUORUM` survit-il à la panne d'un nœud, et pas `ALL` ?
+- Avec N = 3, il faut respecter la condition R + W > 3. Les couples possibles sont donc (1,3), (2,2), (2,3), (3,1), (3,2) et (3,3). Cette condition garantit qu'au moins une copie interrogée en lecture a participé à la dernière écriture confirmée. Le couple (2,2), correspondant à QUORUM en lecture et en écriture, représente un bon compromis entre cohérence et disponibilité.
+- Avec trois nœuds, QUORUM nécessite seulement deux réponses, alors que ALL nécessite une réponse des trois nœuds. Lorsqu'un nœud tombe en panne, les deux autres permettent encore de répondre avec QUORUM. En revanche, ALL échoue, car il manque une réponse. J'ai constaté ce comportement lors de mon expérience : ONE et QUORUM continuent de fonctionner, tandis que ALL échoue avec NoHostAvailable.
 
 ## Questions de l'étape 7
 
