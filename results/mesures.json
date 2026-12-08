@@ -83,5 +83,218 @@
     "expérience : peu loué, nombre de clients": 1,
     "expérience : peu loué, Cypher (ms)": 4.708,
     "expérience : peu loué, SQL (ms)": 79.409
+  },
+  "etape 6": {
+    "ef_search choisi": 320,
+    "rappel@10 à ce réglage": 0.758,
+    "MRR · mots · mots-clés": 1.0,
+    "MRR · mots · intention": 0.62,
+    "MRR · mots · référence": 1.0,
+    "MRR · sens · mots-clés": 0.62,
+    "MRR · sens · intention": 0.77,
+    "MRR · sens · référence": 0.0,
+    "MRR · fusion · mots-clés": 1.0,
+    "MRR · fusion · intention": 0.88,
+    "MRR · fusion · référence": 0.88,
+    "expérience : mots-clés, requête": "perceuse à percussion",
+    "expérience : mots-clés, mots, top 5": [
+      {
+        "id": 233,
+        "nom": "Perceuse Pragon KD-724",
+        "reference": "KD-724"
+      },
+      {
+        "id": 378,
+        "nom": "Perceuse Duramo EB-889",
+        "reference": "EB-889"
+      },
+      {
+        "id": 401,
+        "nom": "Perceuse Gardi SR-486",
+        "reference": "SR-486"
+      },
+      {
+        "id": 639,
+        "nom": "Perceuse Gardi GB-465",
+        "reference": "GB-465"
+      },
+      {
+        "id": 670,
+        "nom": "Perceuse Rimba HT-486",
+        "reference": "HT-486"
+      }
+    ],
+    "expérience : mots-clés, sens, top 5": [
+      {
+        "id": 19949,
+        "nom": "Perceuse Selvo EP-829",
+        "reference": "EP-829"
+      },
+      {
+        "id": 18868,
+        "nom": "Perceuse Duramo NT-827",
+        "reference": "NT-827"
+      },
+      {
+        "id": 5721,
+        "nom": "Perceuse Pragon ZN-705",
+        "reference": "ZN-705"
+      },
+      {
+        "id": 14262,
+        "nom": "Perceuse Duramo ZG-563",
+        "reference": "ZG-563"
+      },
+      {
+        "id": 6007,
+        "nom": "Perceuse Selvo VL-761",
+        "reference": "VL-761"
+      }
+    ],
+    "expérience : mots-clés, fusion, top 5": [
+      {
+        "id": 378,
+        "nom": "Perceuse Duramo EB-889",
+        "reference": "EB-889"
+      },
+      {
+        "id": 1768,
+        "nom": "Perceuse Korvo KF-475",
+        "reference": "KF-475"
+      },
+      {
+        "id": 233,
+        "nom": "Perceuse Pragon KD-724",
+        "reference": "KD-724"
+      },
+      {
+        "id": 19949,
+        "nom": "Perceuse Selvo EP-829",
+        "reference": "EP-829"
+      },
+      {
+        "id": 18868,
+        "nom": "Perceuse Duramo NT-827",
+        "reference": "NT-827"
+      }
+    ],
+    "expérience : intention, requête": "nettoyer une terrasse encrassée",
+    "expérience : intention, mots, top 5": [],
+    "expérience : intention, sens, top 5": [
+      {
+        "id": 17853,
+        "nom": "Ponceuse Gardi BN-427",
+        "reference": "BN-427"
+      },
+      {
+        "id": 5860,
+        "nom": "Ponceuse Pragon ND-714",
+        "reference": "ND-714"
+      },
+      {
+        "id": 19582,
+        "nom": "Ponceuse Gardi PR-695",
+        "reference": "PR-695"
+      },
+      {
+        "id": 9734,
+        "nom": "Ponceuse Pragon RM-836",
+        "reference": "RM-836"
+      },
+      {
+        "id": 2259,
+        "nom": "Ponceuse Pragon LV-599",
+        "reference": "LV-599"
+      }
+    ],
+    "expérience : intention, fusion, top 5": [
+      {
+        "id": 17853,
+        "nom": "Ponceuse Gardi BN-427",
+        "reference": "BN-427"
+      },
+      {
+        "id": 5860,
+        "nom": "Ponceuse Pragon ND-714",
+        "reference": "ND-714"
+      },
+      {
+        "id": 19582,
+        "nom": "Ponceuse Gardi PR-695",
+        "reference": "PR-695"
+      },
+      {
+        "id": 9734,
+        "nom": "Ponceuse Pragon RM-836",
+        "reference": "RM-836"
+      },
+      {
+        "id": 2259,
+        "nom": "Ponceuse Pragon LV-599",
+        "reference": "LV-599"
+      }
+    ],
+    "expérience : référence exacte, requête": "NF-508",
+    "expérience : référence exacte, mots, top 5": [
+      {
+        "id": 1,
+        "nom": "Ponceuse Brivio NF-508",
+        "reference": "NF-508"
+      }
+    ],
+    "expérience : référence exacte, sens, top 5": [
+      {
+        "id": 6486,
+        "nom": "Bétonnière Mastik NF-639",
+        "reference": "NF-639"
+      },
+      {
+        "id": 5401,
+        "nom": "Mini-pelle Tellam NF-439",
+        "reference": "NF-439"
+      },
+      {
+        "id": 11294,
+        "nom": "Marteau-piqueur Pragon NB-749",
+        "reference": "NB-749"
+      },
+      {
+        "id": 9776,
+        "nom": "Débroussailleuse Pragon VN-686",
+        "reference": "VN-686"
+      },
+      {
+        "id": 18188,
+        "nom": "Ponceuse Pragon NA-662",
+        "reference": "NA-662"
+      }
+    ],
+    "expérience : référence exacte, fusion, top 5": [
+      {
+        "id": 1,
+        "nom": "Ponceuse Brivio NF-508",
+        "reference": "NF-508"
+      },
+      {
+        "id": 6486,
+        "nom": "Bétonnière Mastik NF-639",
+        "reference": "NF-639"
+      },
+      {
+        "id": 5401,
+        "nom": "Mini-pelle Tellam NF-439",
+        "reference": "NF-439"
+      },
+      {
+        "id": 11294,
+        "nom": "Marteau-piqueur Pragon NB-749",
+        "reference": "NB-749"
+      },
+      {
+        "id": 9776,
+        "nom": "Débroussailleuse Pragon VN-686",
+        "reference": "VN-686"
+      }
+    ]
   }
 }

@@ -13,7 +13,7 @@ Pour chaque étape : la mesure obtenue (reprise de `results/mesures.json`), la l
 | 3 | Redis | Avec 16 clients, le P95 passe de 23,387 ms avec MongoDB à 11,68 ms avec Redis. Le débit augmente de 1 884 à 4 206 lectures/s. Un événement occupe environ 38 octets, ce qui représente 413 Go pour un an d'historique. | Redis améliore le temps de réponse grâce au cache, mais les données peuvent rester périmées jusqu'à l'expiration du TTL. De plus, la mémoire disponible ne permet pas de conserver un historique aussi volumineux. | Cassandra permet de stocker un grand nombre d'événements sur disque et de répartir les données sur plusieurs machines. |
 | 4 | Cassandra | L'insertion de 100 000 événements donne un débit de 1 310 événements/s. La lecture des dernières consultations d'un client prend 5,926 ms, contre 258,564 ms pour une recherche hors clé avec ALLOW FILTERING. | Cassandra permet de stocker un grand volume de données et de rester disponible malgré la panne d'un nœud avec QUORUM. Cependant, les tables doivent être adaptées aux requêtes et les relations entre différentes entités sont difficiles à exploiter. | Neo4j permet de représenter les relations entre les clients et les équipements afin de faciliter les recommandations. |
 | 5 | Neo4j | À deux sauts, le temps médian est de 13,645 ms en Cypher contre 75,774 ms en SQL. À trois sauts, il est de 42,260 ms contre 2 213,135 ms, soit une accélération d'environ 52 fois. | Neo4j facilite les recommandations en parcourant directement les relations. Cependant, la recherche par nom ne comprend pas le sens de la demande : seulement 21 équipements sur 50 sont adaptés à la terrasse et 337 équipements pertinents ne sont pas trouvés par le nom. | La recherche vectorielle permet de rechercher des équipements selon le sens de la demande du client, même si leur nom ne contient pas les mots recherchés. |
-| 6 | pgvector | | | |
+| 6 | pgvector | Le réglage ef_search = 320 donne un rappel@10 de 0,758. Pour les requêtes d'intention, le MRR passe de 0,62 avec les mots à 0,77 avec le sens et à 0,88 avec la fusion. Pour les références exactes, le MRR est de 1 avec les mots contre 0 avec le sens. | La recherche vectorielle permet de comprendre le sens des requêtes, mais elle peut perdre les références exactes. La fusion permet de combiner les avantages des deux approches. | Chaque base répond à un besoin différent. Il faut maintenant assembler les différentes bases pour garantir le bon fonctionnement de LocaPro et maintenir la cohérence des données. |
 | 7 | Assemblage | | | |
 
 **Conditions de mesure** (machine, mémoire donnée à Docker, nombre de clients simultanés, autres programmes ouverts) :
@@ -50,6 +50,18 @@ Cependant, cette solution nécessite de stocker les mêmes données dans deux ta
 J'ai comparé les performances de Cypher et SQL pour un équipement très loué par 27 clients et un équipement peu loué par un seul client. Pour l'équipement très loué, le temps médian est de 8,754 ms en Cypher contre 75,864 ms en SQL, soit une accélération de 8,67 fois. Pour l'équipement peu loué, il est de 4,708 ms contre 79,409 ms, soit une accélération de 16,87 fois.
 
 Je constate que l'écart entre les deux bases dépend de la popularité dans mon expérience. Neo4j est plus rapide dans les deux cas, mais son avantage est plus important pour l'équipement peu loué, car il a moins de relations à parcourir. De son côté, SQL doit toujours effectuer des jointures, ce qui peut expliquer pourquoi son temps de réponse reste relativement stable.
+
+## Expérience personnelle — Étape 6 : pgvector
+
+J'ai comparé les cinq premiers résultats des trois méthodes de recherche pour trois requêtes personnelles.
+
+Pour la requête « perceuse à percussion », les trois méthodes retournent des perceuses. La recherche par mots donne par exemple la Perceuse Pragon KD-724, tandis que la recherche par le sens propose la Perceuse Selvo EP-829. Les résultats semblent pertinents dans les trois cas, mais les noms seuls ne permettent pas de vérifier lesquelles possèdent réellement la fonction percussion.
+
+Pour la requête d'intention « nettoyer une terrasse encrassée », la recherche par mots ne retourne aucun résultat, alors que le sens et la fusion proposent cinq ponceuses, notamment la Ponceuse Gardi BN-427. Ces deux méthodes permettent donc de trouver des équipements sans correspondance exacte des mots, même si les résultats ne répondent pas forcément parfaitement au besoin de nettoyage.
+
+Enfin, pour la référence exacte « NF-508 », la recherche par mots retrouve directement la Ponceuse Brivio NF-508, tandis que la recherche vectorielle ne la retrouve pas parmi les cinq premiers résultats. La fusion conserve le bon équipement en première position.
+
+Je constate que la recherche par mots est préférable pour les références exactes, tandis que la recherche vectorielle est intéressante pour les intentions. La fusion représente un compromis entre les deux approches.
 
 
 ## Questions de l'étape 7
