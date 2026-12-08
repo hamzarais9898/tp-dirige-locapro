@@ -12,7 +12,7 @@ Pour chaque étape : la mesure obtenue (reprise de `results/mesures.json`), la l
 | 2 | MongoDB | Pour 10 unités disponibles et 50 clients simultanés, la méthode naïve confirme 38 locations alors que la méthode atomique en confirme seulement 10. Le P95 passe de 2,51 ms avec 1 client à 12,434 ms avec 16 clients. | MongoDB permet de gérer facilement les différents attributs des équipements et d'éviter la surréservation avec une opération atomique. Cependant, le temps de réponse augmente lorsque plusieurs clients consultent les mêmes fiches. | Redis permet de garder les fiches les plus consultées en mémoire afin de réduire le nombre de lectures dans MongoDB et d'améliorer le temps de réponse. |
 | 3 | Redis | Avec 16 clients, le P95 passe de 23,387 ms avec MongoDB à 11,68 ms avec Redis. Le débit augmente de 1 884 à 4 206 lectures/s. Un événement occupe environ 38 octets, ce qui représente 413 Go pour un an d'historique. | Redis améliore le temps de réponse grâce au cache, mais les données peuvent rester périmées jusqu'à l'expiration du TTL. De plus, la mémoire disponible ne permet pas de conserver un historique aussi volumineux. | Cassandra permet de stocker un grand nombre d'événements sur disque et de répartir les données sur plusieurs machines. |
 | 4 | Cassandra | L'insertion de 100 000 événements donne un débit de 1 310 événements/s. La lecture des dernières consultations d'un client prend 5,926 ms, contre 258,564 ms pour une recherche hors clé avec ALLOW FILTERING. | Cassandra permet de stocker un grand volume de données et de rester disponible malgré la panne d'un nœud avec QUORUM. Cependant, les tables doivent être adaptées aux requêtes et les relations entre différentes entités sont difficiles à exploiter. | Neo4j permet de représenter les relations entre les clients et les équipements afin de faciliter les recommandations. |
-| 5 | Neo4j | | | |
+| 5 | Neo4j | À deux sauts, le temps médian est de 13,645 ms en Cypher contre 75,774 ms en SQL. À trois sauts, il est de 42,260 ms contre 2 213,135 ms, soit une accélération d'environ 52 fois. | Neo4j facilite les recommandations en parcourant directement les relations. Cependant, la recherche par nom ne comprend pas le sens de la demande : seulement 21 équipements sur 50 sont adaptés à la terrasse et 337 équipements pertinents ne sont pas trouvés par le nom. | La recherche vectorielle permet de rechercher des équipements selon le sens de la demande du client, même si leur nom ne contient pas les mots recherchés. |
 | 6 | pgvector | | | |
 | 7 | Assemblage | | | |
 
@@ -44,6 +44,13 @@ Cependant, cette solution nécessite de stocker les mêmes données dans deux ta
 
 - Avec N = 3, il faut respecter la condition R + W > 3. Les couples possibles sont donc (1,3), (2,2), (2,3), (3,1), (3,2) et (3,3). Cette condition garantit qu'au moins une copie interrogée en lecture a participé à la dernière écriture confirmée. Le couple (2,2), correspondant à QUORUM en lecture et en écriture, représente un bon compromis entre cohérence et disponibilité.
 - Avec trois nœuds, QUORUM nécessite seulement deux réponses, alors que ALL nécessite une réponse des trois nœuds. Lorsqu'un nœud tombe en panne, les deux autres permettent encore de répondre avec QUORUM. En revanche, ALL échoue, car il manque une réponse. J'ai constaté ce comportement lors de mon expérience : ONE et QUORUM continuent de fonctionner, tandis que ALL échoue avec NoHostAvailable.
+
+## Expérience personnelle — Étape 5 : Neo4j
+
+J'ai comparé les performances de Cypher et SQL pour un équipement très loué par 27 clients et un équipement peu loué par un seul client. Pour l'équipement très loué, le temps médian est de 8,754 ms en Cypher contre 75,864 ms en SQL, soit une accélération de 8,67 fois. Pour l'équipement peu loué, il est de 4,708 ms contre 79,409 ms, soit une accélération de 16,87 fois.
+
+Je constate que l'écart entre les deux bases dépend de la popularité dans mon expérience. Neo4j est plus rapide dans les deux cas, mais son avantage est plus important pour l'équipement peu loué, car il a moins de relations à parcourir. De son côté, SQL doit toujours effectuer des jointures, ce qui peut expliquer pourquoi son temps de réponse reste relativement stable.
+
 
 ## Questions de l'étape 7
 

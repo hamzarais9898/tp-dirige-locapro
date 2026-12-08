@@ -67,5 +67,21 @@
     "expérience : ALLOW FILTERING (ms)": 205.822,
     "expérience : seconde table (ms)": 3.503,
     "expérience : facteur d'accélération": 58.76
+  },
+  "etape 5": {
+    "2 sauts, Cypher (ms)": 13.645,
+    "2 sauts, SQL (ms)": 75.774,
+    "3 sauts, Cypher (ms)": 42.26,
+    "3 sauts, SQL (ms)": 2213.135,
+    "« ponceuse pour la terrasse » : équipements pour la terrasse parmi 50 trouvés par le nom": 21,
+    "équipements pour la terrasse introuvables par le nom": 337,
+    "expérience : très loué, identifiant": 18180,
+    "expérience : très loué, nombre de clients": 27,
+    "expérience : très loué, Cypher (ms)": 8.754,
+    "expérience : très loué, SQL (ms)": 75.864,
+    "expérience : peu loué, identifiant": 4,
+    "expérience : peu loué, nombre de clients": 1,
+    "expérience : peu loué, Cypher (ms)": 4.708,
+    "expérience : peu loué, SQL (ms)": 79.409
   }
 }
