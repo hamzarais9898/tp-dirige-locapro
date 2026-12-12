@@ -69,7 +69,6 @@ J'ai simulé une panne du graphe pendant 3, 7 puis 15 locations. J'obtiens respe
 
 Je constate que plus la panne dure en nombre de locations, plus le nombre d'événements en attente augmente et plus le rattrapage prend du temps. La boîte d'envoi permet de conserver les événements pendant la panne et de les propager lorsque le graphe redevient disponible, sans perdre les réservations validées.
 
-## Questions de l'étape 7
 
 ## Questions de l'étape 7
 
